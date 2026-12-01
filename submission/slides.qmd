@@ -60,6 +60,7 @@ $$
 - No additional neural-network training
 
 \vspace{4pt}
+\begin{adjustbox}{max width=\linewidth,center}
 \begin{tikzpicture}[x=0.58cm,y=0.62cm]
 \draw[thick,Accent] (0,3) rectangle (5,4);
 \draw[thick,Accent] (5,3) rectangle (10,4);
@@ -74,6 +75,7 @@ $$
 \node at (2.5,-0.1) {\scriptsize intervals 1--10};
 \node at (7.5,-0.1) {\scriptsize intervals 11--20};
 \end{tikzpicture}
+\end{adjustbox}
 :::
 :::
 
@@ -91,9 +93,15 @@ We keep the neural network weights, premium, transaction costs, and delta benchm
 
 ## Late Volatility Raises Tail Risk --- Especially for Delta Hedging
 
-::: {.columns}
-::: {.column width="42%"}
+\small
+
 **Evaluation: 20,000 simulated test paths per scenario**
+
+\begin{center}
+\includegraphics[width=0.88\linewidth,height=0.34\textheight,keepaspectratio]{../outputs/experiment.png}
+\end{center}
+
+\vspace{-7pt}
 
 **95% expected shortfall (currency units)**
 
@@ -102,17 +110,14 @@ We keep the neural network weights, premium, transaction costs, and delta benchm
 | Neural hedge | 1.8797 | 2.0940 | **+0.2143** |
 | BS delta hedge | 1.8926 | 2.5934 | **+0.7009** |
 
-**Main observation**
+\vspace{-8pt}
 
-The neural hedge experiences a smaller increase in ES when high volatility moves from early to late.
+**Main observation:** The neural hedge experiences a smaller increase in ES when high volatility moves from early to late.
 
-\small*Constant 20% volatility has lower integrated variance and is not an equal-variance control.*
-:::
-
-::: {.column width="56%"}
-![](../outputs/experiment.png){width=100%}
-:::
-:::
+```{=latex}
+\vspace{-4pt}
+{\footnotesize\itshape Reference: Constant 20\% volatility has lower integrated variance and is not an equal-variance control.\par}
+```
 
 ::: {.notes}
 "Here we evaluate 95 percent expected shortfall, the average loss in the worst five percent of simulated outcomes.
@@ -133,6 +138,8 @@ The constant 20 percent case is useful context, but it has lower total integrate
 :::
 
 ## Why Does Volatility Timing Matter?
+
+\small
 
 ::: {.columns}
 ::: {.column width="49%"}
@@ -161,7 +168,7 @@ Late-high volatility increases ES for both strategies, but the neural hedge's ES
 
 \vfill
 \begin{center}
-\large\textbf{Volatility timing matters even when integrated variance is identical.}
+\normalsize\textbf{Volatility timing matters even when integrated variance is identical.}
 \end{center}
 
 ::: {.notes}
