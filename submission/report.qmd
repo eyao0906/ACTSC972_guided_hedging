@@ -1,0 +1,55 @@
+---
+format:
+  pdf:
+    documentclass: article
+    pdf-engine: lualatex
+    toc: false
+    number-sections: false
+fontsize: 10pt
+papersize: letter
+geometry: margin=0.68in
+linestretch: 1.0
+header-includes:
+  - |
+    \usepackage{booktabs}
+    \usepackage{array}
+    \pagestyle{empty}
+    \setlength{\parindent}{0pt}
+    \setlength{\parskip}{3pt}
+execute:
+  enabled: false
+---
+
+# When Volatility Arrives Matters: Dynamic Hedging Under Equal Integrated Variance
+
+**ACTSC 972 — Individual Experiment (Option b)** \hfill **Ethan Yao**
+
+**Question and prediction.** Does concentrating volatility early rather than late affect the 95% expected shortfall (ES) of dynamically hedging a short European call, even when integrated variance and the terminal stock-price distribution are identical? The working hypothesis is that late volatility produces greater hedging tail risk. Large price moves close to maturity may be harder to manage through discrete rebalancing, especially when the call's delta changes rapidly near the strike. An ES-trained neural hedge may be less sensitive to this timing change than a conventional Black--Scholes delta hedge.
+
+**Experimental design.** We compare 30% annualized volatility in the first 10 trading intervals followed by 10% in the last 10, and the reversed ordering. Both profiles have integrated variance
+$$
+V_T=\frac{T}{2}(0.30^2+0.10^2)=0.05T
+$$
+and therefore the same theoretical terminal stock-price distribution. The constant-20% scenario has lower integrated variance, \(0.04T\), and serves only as a contextual reference.
+
+The underlying is simulated by GBM with \(S_0=K=100\), \(T=20/252\), \(N=20\), and proportional transaction costs of 10 basis points. The original option premium remains fixed at approximately 2.24749. The neural hedge was trained once using 1,000 Adam updates (seed 17), with checkpoint selection on 5,000 validation paths; no additional training was performed. The delta benchmark retains its fixed 20% volatility assumption. Evaluation uses 20,000 test shocks (seed 314159), independent of training and validation. Strategies share identical paths within each scenario; the same Gaussian shocks are reused across different volatility scenarios.
+
+**Results.**
+
+| Volatility profile | Neural ES95 | Delta ES95 | Neural cost | Delta cost |
+|:--|--:|--:|--:|--:|
+| 20% throughout* | 1.2677 | 1.3001 | 0.2078 | 0.2401 |
+| 30% $\to$ 10% | 1.8797 | 1.8926 | 0.2026 | 0.2261 |
+| 10% $\to$ 30% | 2.0940 | 2.5934 | 0.2077 | 0.2459 |
+
+\vspace{-3pt}
+\noindent *Table 1. Expected shortfall and mean transaction costs (currency units).* \\
+\hspace*{0pt}\footnotesize *The constant-20% reference has lower integrated variance and is not part of the equal-variance timing comparison.*
+
+Moving high volatility from early to late increases 95% ES by **0.2143 currency units for the neural hedge**, compared with **0.7009 for the delta hedge**.
+
+**Interpretation and limitation.** Equal integrated variance does not imply equal dynamic hedging risk because stock-trading gains, rebalancing decisions, and transaction costs depend on intermediate prices. The greater ES under late volatility is consistent with more difficult discrete hedging near maturity. In this simulation, the neural hedge exhibits a smaller ES response to volatility timing than the fixed-volatility delta hedge; this does not establish a unique causal explanation or general superiority.
+
+Both hedges are evaluated without adapting to the actual volatility regime. The neural hedge was trained under constant 20% volatility, while the delta benchmark continues to assume 20%. The evidence is based on simulated GBM paths, one trained network, and one test sample.
+
+**Sources and reproducibility.** The simulation, network, training, and evaluation utilities are supplied in `hedging_support.py`; the required student functions passed the instructor's accounting, causality, shape, and gradient checks. The executed notebook contains the full configuration and results. The final Option (b) question was documented following earlier exploratory work, as disclosed in the notebook.

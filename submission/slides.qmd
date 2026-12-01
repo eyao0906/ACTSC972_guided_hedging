@@ -1,0 +1,189 @@
+---
+format:
+  beamer:
+    aspectratio: 169
+    theme: default
+    pdf-engine: lualatex
+    header-includes: |
+      \setbeamertemplate{itemize items}[circle]
+      \setbeamertemplate{footline}[frame number]
+      \setbeamertemplate{navigation symbols}{}
+      \definecolor{BgColor}{HTML}{FDF6E3}
+      \definecolor{TextColor}{HTML}{2B2B2B}
+      \definecolor{Accent}{HTML}{2E6F95}
+      \setbeamercolor{background canvas}{bg=BgColor}
+      \setbeamercolor{normal text}{fg=TextColor}
+      \setbeamercolor{structure}{fg=Accent}
+      \setbeamerfont{frametitle}{size=\large}
+      \setbeamertemplate{frametitle}{\vskip4pt\insertframetitle}
+      \usepackage{booktabs}
+      \usepackage{graphicx}
+      \usepackage{adjustbox}
+      \usepackage{tikz}
+      \usepackage{array}
+fontsize: 11pt
+slide-level: 2
+execute:
+  enabled: false
+---
+
+## Does the Timing of Volatility Matter?
+
+::: {.columns}
+::: {.column width="49%"}
+**Question**
+
+Can volatility timing affect hedging expected shortfall when two markets have the same integrated variance and terminal stock-price distribution?
+
+**Volatility profiles**
+
+Early-high: **30% $\to$ 10%**
+
+Late-high: **10% $\to$ 30%**
+
+**Equal integrated variance**
+$$
+V_T=\frac{T}{2}(0.30^2+0.10^2)=0.05T.
+$$
+
+**Prediction:** Late volatility may increase tail risk, potentially more for the conventional delta hedge.
+:::
+
+::: {.column width="48%"}
+**Held fixed**
+
+- Neural weights
+- Original premium
+- 10-bps transaction cost
+- Trading dates
+- Delta benchmark's 20% volatility assumption
+- No additional neural-network training
+
+\vspace{4pt}
+\begin{tikzpicture}[x=0.58cm,y=0.62cm]
+\draw[thick,Accent] (0,3) rectangle (5,4);
+\draw[thick,Accent] (5,3) rectangle (10,4);
+\node at (2.5,3.5) {\small\textbf{30\%}};
+\node at (7.5,3.5) {\small\textbf{10\%}};
+\node[anchor=east] at (-0.2,3.5) {\small Early-high};
+\draw[thick,Accent] (0,1) rectangle (5,2);
+\draw[thick,Accent] (5,1) rectangle (10,2);
+\node at (2.5,1.5) {\small\textbf{10\%}};
+\node at (7.5,1.5) {\small\textbf{30\%}};
+\node[anchor=east] at (-0.2,1.5) {\small Late-high};
+\node at (2.5,-0.1) {\scriptsize intervals 1--10};
+\node at (7.5,-0.1) {\scriptsize intervals 11--20};
+\end{tikzpicture}
+:::
+:::
+
+::: {.notes}
+"We investigate whether the timing of volatility changes the tail risk of dynamically hedging a European call.
+
+We compare two volatility profiles. One has 30 percent annualized volatility in the first half of the trading horizon and 10 percent in the second half. The other reverses the order.
+
+Both have exactly the same integrated variance, so they generate the same theoretical terminal stock-price distribution. The difference lies in how prices evolve before maturity.
+
+Our hypothesis is that large price movements near maturity create greater hedging risk because fewer rebalancing opportunities remain.
+
+We keep the neural network weights, premium, transaction costs, and delta benchmark assumptions fixed."
+:::
+
+## Late Volatility Raises Tail Risk --- Especially for Delta Hedging
+
+::: {.columns}
+::: {.column width="42%"}
+**Evaluation: 20,000 simulated test paths per scenario**
+
+**95% expected shortfall (currency units)**
+
+| Strategy | 30% $\to$ 10% | 10% $\to$ 30% | Increase |
+|:--|--:|--:|--:|
+| Neural hedge | 1.8797 | 2.0940 | **+0.2143** |
+| BS delta hedge | 1.8926 | 2.5934 | **+0.7009** |
+
+**Main observation**
+
+The neural hedge experiences a smaller increase in ES when high volatility moves from early to late.
+
+\small*Constant 20% volatility has lower integrated variance and is not an equal-variance control.*
+:::
+
+::: {.column width="56%"}
+![](../outputs/experiment.png){width=100%}
+:::
+:::
+
+::: {.notes}
+"Here we evaluate 95 percent expected shortfall, the average loss in the worst five percent of simulated outcomes.
+
+Each scenario uses 20,000 test paths, and both hedges are evaluated on the same stock-price paths within a scenario.
+
+Our main comparison is between high volatility early and high volatility late. Their total integrated variances are identical.
+
+For the neural hedge, expected shortfall increases from 1.8797 to 2.0940 when high volatility is shifted toward maturity. That is an increase of 0.2143 currency units.
+
+For Black--Scholes delta hedging, expected shortfall rises from 1.8926 to 2.5934, an increase of 0.7009.
+
+The neural strategy therefore exhibits a substantially smaller ES response to volatility timing in this simulation.
+
+The transaction-cost panel also shows that the neural hedge incurs lower average trading costs in both varying-volatility scenarios.
+
+The constant 20 percent case is useful context, but it has lower total integrated variance, so it is not part of our primary controlled comparison."
+:::
+
+## Why Does Volatility Timing Matter?
+
+::: {.columns}
+::: {.column width="49%"}
+**Financial interpretation**
+
+- Equal terminal-price distributions do not imply equal hedging-loss distributions.
+- Dynamic hedging depends on intermediate prices and trading decisions.
+- Large near-maturity moves can increase discrete hedging errors.
+- The neural strategy is trained to control tail losses under transaction costs.
+
+**Observed result**
+
+Late-high volatility increases ES for both strategies, but the neural hedge's ES increase is smaller.
+:::
+
+::: {.column width="49%"}
+**Limitations**
+
+- Simulated GBM and one trained network.
+- One test sample; no robustness claim across training seeds.
+- The neural hedge was trained at constant 20% volatility.
+- The delta hedge retains its 20% volatility assumption.
+- Neither strategy explicitly adapts to the true volatility regime.
+:::
+:::
+
+\vfill
+\begin{center}
+\large\textbf{Volatility timing matters even when integrated variance is identical.}
+\end{center}
+
+::: {.notes}
+"Why can hedging losses differ if the terminal stock-price distributions are identical?
+
+The reason is that dynamic hedging depends on the entire price path, not only the option payoff at maturity.
+
+A hedge accumulates trading gains over time. Positions change as stock prices evolve, and each rebalancing trade incurs transaction costs. Consequently, the timing of price movements affects the final hedging loss.
+
+Large price changes near maturity can be especially difficult for discrete hedging because the option's delta may respond rapidly, while little time remains for later adjustments.
+
+This is consistent with the observed increase in expected shortfall under late-high volatility.
+
+The neural hedge was trained specifically to reduce tail losses while accounting for transaction costs, rather than simply tracking the theoretical Black--Scholes delta. This may contribute to its smaller sensitivity to volatility timing.
+
+However, we cannot isolate that mechanism from the current experiment alone.
+
+There are important limitations. The stock prices follow simulated geometric Brownian motion. We use one trained neural network and one test sample. Moreover, the neural hedge was trained under constant 20 percent volatility, and the delta benchmark retains that fixed volatility assumption.
+
+Neither hedge is fully adapted to the actual changing volatility environment.
+
+Therefore, we do not claim neural hedging is universally superior.
+
+Our central finding is narrower: even with identical integrated variance, the timing of volatility changes dynamic hedging tail risk, and in this experiment the neural hedge is less sensitive to the change."
+:::
