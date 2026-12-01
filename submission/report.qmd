@@ -5,10 +5,10 @@ format:
     pdf-engine: lualatex
     toc: false
     number-sections: false
-fontsize: 10pt
+fontsize: 11pt
 papersize: letter
 geometry: margin=0.68in
-linestretch: 1.0
+linestretch: 1
 header-includes:
   - |
     \usepackage{booktabs}
@@ -22,7 +22,7 @@ execute:
 
 # When Volatility Arrives Matters: Dynamic Hedging Under Equal Integrated Variance
 
-**ACTSC 972 — Individual Experiment (Option b)** \hfill **Ethan Yao**
+**Individual Experiment (Volatility Timing)** \hfill Ethan Yao
 
 **Question and prediction.** Does concentrating volatility early rather than late affect the 95% expected shortfall (ES) of dynamically hedging a short European call, even when integrated variance and the terminal stock-price distribution are identical? The working hypothesis is that late volatility produces greater hedging tail risk. Large price moves close to maturity may be harder to manage through discrete rebalancing, especially when the call's delta changes rapidly near the strike. An ES-trained neural hedge may be less sensitive to this timing change than a conventional Black--Scholes delta hedge.
 
@@ -42,9 +42,11 @@ The underlying is simulated by GBM with \(S_0=K=100\), \(T=20/252\), \(N=20\), a
 | 30% $\to$ 10% | 1.8797 | 1.8926 | 0.2026 | 0.2261 |
 | 10% $\to$ 30% | 2.0940 | 2.5934 | 0.2077 | 0.2459 |
 
+```{=latex}
 \vspace{-3pt}
-\noindent *Table 1. Expected shortfall and mean transaction costs (currency units).* \\
-\hspace*{0pt}\footnotesize *The constant-20% reference has lower integrated variance and is not part of the equal-variance timing comparison.*
+\noindent Table 1. Expected shortfall and mean transaction costs (currency units).\par
+{\footnotesize\noindent The constant-20\% reference has lower integrated variance and is not part of the equal-variance timing comparison.\par}
+```
 
 Moving high volatility from early to late increases 95% ES by **0.2143 currency units for the neural hedge**, compared with **0.7009 for the delta hedge**.
 
