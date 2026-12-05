@@ -23,33 +23,33 @@ execute:
 {\large\bfseries ACTSC 972: individual hedging experiment}\hfill Name: Ethan Yao
 ```
 
-*Option (b): Volatility timing*
+**Question and prediction.** Does the timing of volatility change the 95% expected shortfall (ES) of hedging a short European call when integrated variance and the theoretical terminal-stock distribution are held fixed? 
 
-**Question and prediction.** Does the timing of volatility change the 95% expected shortfall (ES) of hedging a short European call when integrated variance and the theoretical terminal-stock distribution are held fixed? The working hypothesis is that volatility concentrated near maturity increases tail risk: large late price moves leave fewer subsequent opportunities to rebalance, and call delta can change sharply near expiry. A transaction-cost-aware neural hedge may be less sensitive to this timing change than a Black--Scholes delta hedge.
+The working hypothesis is that volatility concentrated near maturity increases tail risk. Large late price moves leave fewer subsequent opportunities to rebalance, and call delta can change sharply near expiry. A transaction-cost-aware neural hedge may be less sensitive to this timing change than a Black--Scholes delta hedge.
 
-**Design.** Under driftless GBM, compare annualized volatility of **30% then 10%** across the two 10-interval halves with the reversed **10% then 30%** profile. Both have
+**Design.** Under driftless GBM, compare annualized volatility of 30% then 10% across the two 10-interval halves with the reversed 10% then 30% profile. Both have
 
 $$
 V_T=\frac{T}{2}(0.30^2+0.10^2)=0.05T,
 $$
 
-and therefore identical theoretical terminal-stock distributions, but different intermediate paths. Constant 20% volatility has $V_T=0.04T$ and is a *contextual reference*, not an equal-variance control. The common setup is $S_0=K=100$, $T=20/252$, $N=20$, the original premium $p_0\approx2.24749$, and 10-bp proportional trading costs. The neural policy was trained once with 1,000 Adam updates (batch 1,024; seed 17), selecting its checkpoint on 5,000 validation paths; **no additional neural training was performed**. Neural weights and the delta benchmark's 20% volatility assumption remained fixed. Evaluation used 20,000 independent test shocks (seed 314159), shared across scenarios; hedges faced identical paths *within* each scenario.
+and therefore identical theoretical terminal-stock distributions, but different intermediate paths. Constant 20% volatility has $V_T=0.04T$ and is a contextual reference, not an equal-variance control. The common setup is $S_0=K=100$, $T=20/252$, $N=20$, the original premium $p_0\approx2.24749$, and 10-bp proportional trading costs. The neural policy was trained once with 1,000 Adam updates (batch 1,024; seed 17), selecting its checkpoint on 5,000 validation paths; no additional neural training was performed. Neural weights and the delta benchmark's 20% volatility assumption remained fixed. Evaluation used 20,000 independent test shocks (seed 314159), shared across scenarios; hedges faced identical paths within each scenario.
 
 **Results.**
 
-| Volatility profile | Neural ES95 | Delta ES95 | Neural cost | Delta cost |
+| Volatility profile | Neural 95% ES | Delta 95% ES | Neural cost | Delta cost |
 |:--|--:|--:|--:|--:|
-| 20% throughout* | 1.2677 | 1.3001 | 0.2078 | 0.2401 |
+| 20% constant | 1.2677 | 1.3001 | 0.2078 | 0.2401 |
 | 30% $\to$ 10% | 1.8797 | 1.8926 | 0.2026 | 0.2261 |
 | 10% $\to$ 30% | 2.0940 | 2.5934 | 0.2077 | 0.2459 |
 
 ```{=latex}
 \vspace{-3pt}
-{\small\noindent\textit{Table 1.} 95\% ES and mean transaction costs (currency units). The 20\%-throughout reference (*) has lower integrated variance.\par}
+{\small\noindent\textit{Table 1.} 95\% ES and mean transaction costs (currency units). The 20\%-throughout reference has lower integrated variance.\par}
 ```
 
-Shifting high volatility from early to late increases ES by **0.2143** for the neural hedge versus **0.7009** for the delta hedge (currency units).
+Shifting high volatility from early to late increases ES by 0.2143 for the neural hedge versus 0.7009 for the delta hedge (currency units).
 
-**Interpretation and limitation.** Equal terminal-stock distributions need not imply equal *hedging-loss* distributions: stock gains and rebalancing costs depend on the entire price path. Higher ES under late volatility is consistent with greater discrete hedging difficulty near maturity. The neural hedge showed a smaller ES response in this simulation, but this does not isolate the mechanism or prove general superiority. The experiment uses simulated GBM, one training seed and one test sample; the neural hedge was trained under constant 20% volatility and the delta benchmark retained that assumption, so neither explicitly adapted to the actual volatility regime.
+**Interpretation and limitation.** Equal terminal-stock distributions need not imply equal hedging-loss distributions: stock gains and rebalancing costs depend on the entire price path. Higher ES under late volatility is consistent with greater discrete hedging difficulty near maturity. The neural hedge showed a smaller ES response in this simulation, but this does not isolate the mechanism or prove general superiority. The experiment uses simulated GBM, one training seed and one test sample; the neural hedge was trained under constant 20% volatility and the delta benchmark retained that assumption, so neither explicitly adapted to the actual volatility regime.
 
 **Sources and reproducibility.** The simulator, network, training loop and benchmarks are instructor-supplied in `hedging_support.py`; the three implemented notebook functions passed the accounting, causality, shape and gradient checks. The executed `starter.ipynb` records parameters, validation and the independent test results. The final Option (b) question followed earlier exploratory work, as disclosed in the notebook.
