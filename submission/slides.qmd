@@ -149,10 +149,6 @@ The constant 20 percent case is useful context, but it has lower total integrate
 - Dynamic hedging depends on intermediate prices and trading decisions.
 - Large near-maturity moves can increase discrete hedging errors.
 - The neural strategy is trained to control tail losses under transaction costs.
-
-**Observed result**
-
-Late-high volatility increases ES for both strategies, but the neural hedge's ES increase is smaller.
 :::
 
 ::: {.column width="49%"}
@@ -165,6 +161,10 @@ Late-high volatility increases ES for both strategies, but the neural hedge's ES
 - Neither strategy explicitly adapts to the true volatility regime.
 :::
 :::
+
+**Observed result**
+
+Late-high volatility increases ES for both strategies, but the neural hedge's ES increase is smaller. The neural strategy exhibits less sensitivity to volatility than delta hedging.
 
 \vfill
 \begin{center}
