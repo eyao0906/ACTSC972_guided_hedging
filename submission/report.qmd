@@ -33,7 +33,7 @@ $$
 V_T=\frac{T}{2}(0.30^2+0.10^2)=0.05T,
 $$
 
-and therefore identical theoretical terminal-stock distributions, but different intermediate paths. Constant 20% volatility has $V_T=0.04T$ and is a *contextual reference*, not an equal-variance control. The common setup is $S_0=K=100$, $T=20/252$, $N=20$, the original premium $p_0\approx2.24749$, and 10-bp proportional trading costs. The neural policy was trained once with 1,000 Adam updates (batch 1,024; seed 17), selecting its checkpoint on 5,000 validation paths; **neither hedge was retrained**. Neural weights and the delta benchmark's 20% volatility assumption remained fixed. Evaluation used 20,000 independent test shocks (seed 314159), shared across scenarios; hedges faced identical paths *within* each scenario.
+and therefore identical theoretical terminal-stock distributions, but different intermediate paths. Constant 20% volatility has $V_T=0.04T$ and is a *contextual reference*, not an equal-variance control. The common setup is $S_0=K=100$, $T=20/252$, $N=20$, the original premium $p_0\approx2.24749$, and 10-bp proportional trading costs. The neural policy was trained once with 1,000 Adam updates (batch 1,024; seed 17), selecting its checkpoint on 5,000 validation paths; **no additional neural training was performed**. Neural weights and the delta benchmark's 20% volatility assumption remained fixed. Evaluation used 20,000 independent test shocks (seed 314159), shared across scenarios; hedges faced identical paths *within* each scenario.
 
 **Results.**
 
