@@ -164,7 +164,7 @@ The constant 20 percent case is useful context, but it has lower total integrate
 
 **Observed result**
 
-Late-high volatility increases ES for both strategies, but the neural hedge's ES increase is smaller. The neural strategy exhibits less sensitivity to volatility than delta hedging.
+Late-high volatility increases ES for both strategies, but the neural hedge's ES increase is smaller. The neural strategy exhibits less sensitivity to volatility timing than delta hedging.
 
 \vfill
 \begin{center}
